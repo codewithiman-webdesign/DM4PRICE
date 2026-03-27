@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Seller Dashboard - DM4PRICE{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .dashboard-header {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .dashboard-header h2 {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .stat-active {
+        background: linear-gradient(135deg, #27ae60, #229954);
+    }
+    
+    .stat-inactive {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+    
+    .stat-rating {
+        background: linear-gradient(135deg, #f39c12, #d68910);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary {
+        background-color: #3498db;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+    
+    .btn-secondary {
+        background-color: #95a5a6;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #7f8c8d;
+    }
+    
+    .products-section {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .products-section h3 {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+    }
+    
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .products-table thead {
+        background-color: #ecf0f1;
+        border-bottom: 2px solid #bdc3c7;
+    }
+    
+    .products-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .products-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+    
+    .products-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-active {
+        background-color: #d5f4e6;
+        color: #27ae60;
+    }
+    
+    .status-inactive {
+        background-color: #fadbd8;
+        color: #c0392b;
+    }
+    
+    .rating-display {
+        color: #f39c12;
+        font-weight: 600;
+    }
+    
+    .action-links {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .action-links a {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+    
+    .edit-link {
+        background-color: #3498db;
+        color: white;
+    }
+    
+    .edit-link:hover {
+        background-color: #2980b9;
+    }
+    
+    .image-link {
+        background-color: #f39c12;
+        color: white;
+    }
+    
+    .image-link:hover {
+        background-color: #d68910;
+    }
+    
+    .delete-link {
+        background-color: #e74c3c;
+        color: white;
+    }
+    
+    .delete-link:hover {
+        background-color: #c0392b;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #7f8c8d;
+    }
+    
+    .empty-state p {
+        margin-bottom: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .products-table {
+            font-size: 0.9rem;
+        }
+        
+        .products-table th,
+        .products-table td {
+            padding: 0.75rem 0.5rem;
+        }
+        
+        .action-links {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'products:list' %}">Products</a> / Seller Dashboard
+</div>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h2>📊 Seller Dashboard</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_products }}</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat-card stat-active">
+                <div class="stat-value">{{ active_products }}</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card stat-inactive">
+                <div class="stat-value">{{ inactive_products }}</div>
+                <div class="stat-label">Inactive</div>
+            </div>
+            <div class="stat-card stat-rating">
+                <div class="stat-value">{{ seller_avg_rating }}</div>
+                <div class="stat-label">Your Rating ({{ seller_rating_count }})</div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'products:add_product' %}" class="btn btn-primary">+ Add New Product</a>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">View Profile</a>
+        </div>
+    </div>
+    
+    <div class="products-section">
+        <h3>Your Products</h3>
+        
+        {% if seller_products %}
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Images</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in seller_products %}
+                        <tr>
+                            <td class="product-name">{{ product.name }}</td>
+                            <td>{{ product.get_category_display }}</td>
+                            <td>
+                                <span class="status-badge {% if product.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if product.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if product.rating_count > 0 %}
+                                    <span class="rating-display">⭐ {{ product.avg_rating }}/5 ({{ product.rating_count }})</span>
+                                {% else %}
+                                    <span style="color: #7f8c8d;">No ratings</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="background-color: #ecf0f1; padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.9rem;">
+                                    {{ product.image_count }} image{{ product.image_count|pluralize }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-links">
+                                    <a href="{% url 'products:edit_product' product.id %}" class="edit-link">Edit</a>
+                                    <a href="{% url 'products:product_images' product.id %}" class="image-link">Images</a>
+                                    <a href="{% url 'products:delete_product' product.id %}" class="delete-link">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <p>You haven't added any products yet.</p>
+                <a href="{% url 'products:add_product' %}" class="btn btn-primary">Create Your First Product</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
